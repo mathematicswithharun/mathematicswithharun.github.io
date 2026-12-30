@@ -1,2 +1,169 @@
-# mathematicswithharun.github.io
-Offers Online Mathematics Classes for 3rd to 8th
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mathematics Classes With Harun Hilal Bhat</title>
+  <style>
+    :root{--green:#063f32;--green2:#0b6049;--gold:#e5bd61;--cream:#fffaf0;--ink:#18352d}
+    *{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;background:#f5f7f3;color:var(--ink)}
+    header{background:linear-gradient(135deg,var(--green),#092b25);color:white;padding:28px 18px;text-align:center}
+    header h1{margin:0 0 8px;font-size:clamp(24px,5vw,36px)} header p{margin:0;color:#f5dfaa}
+    nav{background:#fff;display:flex;justify-content:center;gap:18px;flex-wrap:wrap;padding:13px;box-shadow:0 2px 8px #0001}
+    nav a{color:var(--green);font-weight:bold;text-decoration:none}
+    main{max-width:920px;margin:26px auto;padding:0 15px}
+    .hero,.panel{background:white;border-radius:16px;padding:24px;margin-bottom:18px;box-shadow:0 5px 22px #1231}
+    .hero{border-top:5px solid var(--gold);text-align:center}
+    h2{color:var(--green);margin-top:0}.gold{color:#9a6c12}
+    button,.btn{display:inline-block;border:0;border-radius:9px;padding:12px 18px;background:var(--green2);color:white;font-weight:bold;text-decoration:none;cursor:pointer;margin:5px}
+    button.secondary{background:#8b681e}button:disabled{opacity:.5;cursor:not-allowed}
+    input,select{width:100%;padding:12px;border:1px solid #ccd6d0;border-radius:8px;margin:7px 0 14px;font-size:16px}
+    label{font-weight:bold}.muted{color:#64736c;font-size:14px;line-height:1.5}
+    .hidden{display:none!important}.notice{padding:12px;border-radius:8px;background:#fff4d7;color:#634a0c;margin:12px 0}
+    .success{background:#e5f5eb;color:#155b35}.classrow{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid #e0e8e2;padding:12px;border-radius:9px;margin:9px 0}
+    footer{text-align:center;padding:22px;color:#64736c}
+  </style>
+</head>
+<body>
+<header>
+  <h1>Mathematics Classes</h1>
+  <p>With Harun Hilal Bhat</p>
+</header>
+<nav><a href="#home">Home</a><a href="#student">Student Login</a><a href="#teacher">Teacher Dashboard</a><a href="#contact">Contact</a></nav>
+<main>
+  <section class="hero" id="home">
+    <h2>Learn Mathematics with Confidence</h2>
+    <p>Live online classes, guidance and practice for school students.</p>
+    <a class="btn" href="#student">Student Login</a>
+    <a class="btn secondary" href="#contact">Book Your Seat</a>
+  </section>
+
+  <section class="panel" id="student">
+    <h2>Student Login</h2>
+    <p class="muted">Sign in with the Google account you shared with your teacher. Only students approved by the teacher can see the current Zoom links.</p>
+    <button id="googleLogin">Continue with Google</button>
+    <button id="logout" class="secondary hidden">Sign out</button>
+    <p id="loginStatus" class="muted">You are not signed in.</p>
+    <div id="studentArea" class="hidden">
+      <div id="approvalMessage" class="notice">Your admission is waiting for teacher approval.</div>
+      <div id="studentLinks" class="hidden">
+        <h3>Today's Zoom Classes</h3>
+        <div id="linksList"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="teacher">
+    <h2>Teacher Dashboard</h2>
+    <p class="muted">Sign in with the teacher Google account configured in the Firebase setup. Approve student accounts and update the Zoom link for each class each day.</p>
+    <div id="teacherLocked" class="notice">Teacher dashboard is available only after Firebase is configured and you sign in with the teacher account.</div>
+    <div id="teacherArea" class="hidden">
+      <h3>Pending student approvals</h3><div id="pendingStudents">No pending students.</div>
+      <h3>Update today's Zoom links</h3>
+      <label for="classChoice">Class</label>
+      <select id="classChoice"><option value="3">Class 3</option><option value="4">Class 4</option><option value="5">Class 5</option><option value="6">Class 6</option><option value="7">Class 7</option><option value="8">Class 8</option></select>
+      <label for="zoomUrl">Zoom meeting link</label>
+      <input id="zoomUrl" type="url" placeholder="https://zoom.us/j/..." />
+      <button id="saveLink">Save / Update Link</button>
+      <p id="teacherMessage" class="muted"></p>
+    </div>
+  </section>
+
+  <section class="panel" id="contact">
+    <h2>Book Your Seat / Contact</h2>
+    <p>For admission and class information, contact the teacher on WhatsApp.</p>
+    <a class="btn" href="https://wa.me/919682346379?text=Hello%2C%20I%20want%20to%20enquire%20about%20mathematics%20classes.">WhatsApp: 96823 46379</a>
+  </section>
+  <div class="notice"><strong>Setup required:</strong> This page needs a Firebase project, Google sign-in, Firestore database and the security rules supplied in the separate file. Until setup is complete, login and Zoom-link features will not work. Do not publish Zoom links directly in this HTML file.</div>
+</main>
+<footer>© Mathematics Classes With Harun Hilal Bhat</footer>
+
+<!-- Firebase setup: replace the placeholder configuration and teacher email below. -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc, collection, getDocs, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "PASTE_YOUR_FIREBASE_API_KEY",
+    authDomain: "PASTE_YOUR_PROJECT_ID.firebaseapp.com",
+    projectId: "PASTE_YOUR_PROJECT_ID",
+    appId: "PASTE_YOUR_FIREBASE_APP_ID"
+  };
+  const TEACHER_EMAIL = "YOUR_TEACHER_GMAIL@gmail.com";
+  const configured = !firebaseConfig.apiKey.startsWith("PASTE_") &&
+                     !firebaseConfig.projectId.startsWith("PASTE_") &&
+                     !TEACHER_EMAIL.startsWith("YOUR_");
+
+  const $ = id => document.getElementById(id);
+  if (!configured) {
+    $("loginStatus").textContent = "Firebase setup is not complete yet. Follow the setup guide before using login.";
+    $("googleLogin").disabled = true;
+  } else {
+    const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+    $("googleLogin").onclick = async () => {
+      try { await signInWithPopup(auth, provider); }
+      catch(e) { $("loginStatus").textContent = "Sign-in error: " + e.message; }
+    };
+    $("logout").onclick = () => signOut(auth);
+    onAuthStateChanged(auth, async user => {
+      $("studentArea").classList.add("hidden"); $("teacherArea").classList.add("hidden");
+      $("teacherLocked").classList.remove("hidden"); $("logout").classList.toggle("hidden", !user);
+      $("googleLogin").classList.toggle("hidden", !!user);
+      if (!user) { $("loginStatus").textContent = "You are not signed in."; return; }
+      $("loginStatus").textContent = "Signed in as " + user.email;
+      const isTeacher = user.email.toLowerCase() === TEACHER_EMAIL.toLowerCase();
+      const userRef = doc(db,"users",user.uid);
+      let profile = await getDoc(userRef);
+      if (isTeacher) {
+        $("teacherArea").classList.remove("hidden"); $("teacherLocked").classList.add("hidden");
+        await loadPending();
+      } else {
+        if (!profile.exists()) {
+          await setDoc(userRef,{email:user.email,name:user.displayName || "",approved:false,createdAt:serverTimestamp()});
+          profile = await getDoc(userRef);
+        }
+        $("studentArea").classList.remove("hidden");
+        const approved = profile.exists() && profile.data().approved === true;
+        $("approvalMessage").classList.toggle("hidden",approved);
+        $("studentLinks").classList.toggle("hidden",!approved);
+        if (approved) await loadLinks();
+      }
+    });
+
+    async function loadPending(){
+      const snap=await getDocs(collection(db,"users")); const box=$("pendingStudents"); box.innerHTML="";
+      let count=0;
+      snap.forEach(s=>{const u=s.data(); if(!u.approved && u.email!==TEACHER_EMAIL){count++;
+        const row=document.createElement("div"); row.className="classrow";
+        const info=document.createElement("span"); info.textContent=(u.name||"Student")+" — "+(u.email||"");
+        const btn=document.createElement("button"); btn.textContent="Approve";
+        btn.onclick=async()=>{await updateDoc(doc(db,"users",s.id),{approved:true}); await loadPending();};
+        row.append(info,btn); box.append(row);
+      }});
+      if(!count) box.textContent="No pending students.";
+    }
+    async function loadLinks(){
+      const snap=await getDocs(collection(db,"zoomLinks")); const box=$("linksList"); box.innerHTML="";
+      const docs=[]; snap.forEach(s=>docs.push({id:s.id,...s.data()}));
+      docs.sort((a,b)=>Number(a.id)-Number(b.id));
+      docs.forEach(item=>{if(!item.url)return; const row=document.createElement("div");row.className="classrow";
+        const title=document.createElement("strong");title.textContent="Class "+item.id;
+        const link=document.createElement("a");link.className="btn";link.href=item.url;link.target="_blank";link.rel="noopener";link.textContent="Join Zoom Class";
+        row.append(title,link);box.append(row);
+      });
+      if(!box.children.length)box.textContent="No Zoom links have been added yet.";
+    }
+    $("saveLink").onclick=async()=>{
+      const cls=$("classChoice").value, url=$("zoomUrl").value.trim();
+      if(!/^https:\/\/([a-z0-9-]+\.)?zoom\.us\//i.test(url)){ $("teacherMessage").textContent="Please enter a valid Zoom meeting URL beginning with https://zoom.us/";return; }
+      try{await setDoc(doc(db,"zoomLinks",cls),{url,updatedAt:serverTimestamp()});
+        $("teacherMessage").textContent="Saved the Zoom link for Class "+cls+".";
+        $("zoomUrl").value="";
+      }catch(e){$("teacherMessage").textContent="Could not save: "+e.message;}
+    };
+  }
+</script>
+</body>
+</html>
